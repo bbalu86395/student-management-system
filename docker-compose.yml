@@ -1,0 +1,84 @@
+services:
+
+  eurekaserver:
+    build:
+      context: ./eureka-server
+    image: eurekaserver
+    container_name: eurekaserver
+    ports:
+      - "8761:8761"
+    networks:
+      - microservices-network
+
+  configserver:
+    build:
+      context: ./ConfigServer
+    image: configserver
+    container_name: configserver
+    depends_on:
+      - eurekaserver
+    ports:
+      - "8888:8888"
+    networks:
+      - microservices-network
+
+  studentservice:
+    build:
+      context: ./StudentService
+    image: studentservice
+    container_name: studentservice
+    depends_on:
+      - configserver
+    ports:
+      - "8081:8081"
+    networks:
+      - microservices-network
+
+  courseservice:
+    build:
+      context: ./courseService
+    image: courseservice
+    container_name: courseservice
+    depends_on:
+      - configserver
+    ports:
+      - "8082:8082"
+    networks:
+      - microservices-network
+
+  apigateway:
+    build:
+      context: ./Apgateway
+    image: apigateway
+    container_name: apigateway
+    depends_on:
+      - studentservice
+      - courseservice
+    ports:
+      - "9090:9090"
+    networks:
+      - microservices-network
+
+  adminserver:
+    build:
+      context: ./AdminServer
+    image: adminserver
+    container_name: adminserver
+    depends_on:
+      - configserver
+    ports:
+      - "8760:8760"
+    networks:
+      - microservices-network
+
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    external: true
